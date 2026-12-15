@@ -23,7 +23,7 @@ class Params:
     a: float = 1000.0          # wave speed [m/s]
     rho: float = 1140.0        # LOX density [kg/m^3]
     V0: float = 5.0            # initial steady velocity [m/s]
-    p0_MPa: float = 3.0        # tank pressure [MPa]
+    p0_MPa: float = 8.0        # tank pressure [MPa]
     p_vap_MPa: float = 0.1     # LOX vapor pressure [MPa], about 0.1 MPa at its normal boiling point (90 K); update for your temperature
     # valve closure
     closure: str = "cosine"    # 'instant' | 'linear' | 'cosine' | 'smooth' | 'two_stage'
