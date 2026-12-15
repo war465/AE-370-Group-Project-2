@@ -15,13 +15,6 @@ The code that implements the numerical method is kept separate from the code tha
 | `water_hammer.py` | The numerical method: problem parameters (`Params`), valve closure schedules, and the time-marching function `march`. The last section has helpers used by the notebook: the exact frictionless solution used as a reference, the peak pressure rise, and the oscillation amplitudes. |
 | `water_hammer_studies.ipynb` | All tests and results, in four parts: (1) verification tests and separate spatial and temporal convergence, (2) choosing the grid spacing and time step, (3) results for Q1, peak pressure vs. closure time and friction, (4) results for Q2, damping by friction. |
 
-## How to run
-
-1. Install the packages: `pip install numpy matplotlib jupyter`
-2. Put both files in the same folder and open the notebook from that folder, so that `water_hammer.py` can be imported.
-3. Run the setup cell first. After that, the four parts are independent and can be run in any order.
-
-The whole notebook takes under a minute on a laptop.
 
 ## Units and parameters
 
