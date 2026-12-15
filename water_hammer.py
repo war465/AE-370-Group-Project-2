@@ -5,12 +5,8 @@ closure schedules, and the time-marching function `march`, which advances the
 IBVP with Strang splitting (exact friction half-step, Lax-Wendroff advection of
 the characteristic variables w+ and w-, exact friction half-step).
 
-The last section holds analysis helpers used by the notebook (the exact
-frictionless reference solution, the peak pressure rise, and the oscillation
-amplitudes). They call `march` but are not part of the method itself.
-
 Convergence tests and results are in the notebook, which imports this file.
-No outside time integrator is used; everything is NumPy.
+No outside time integrator is used and everything is NumPy.
 """
 import numpy as np
 from dataclasses import dataclass, replace
@@ -85,7 +81,7 @@ def closure_fn(shape, tau):
         return 0.5 * (1.0 + np.cos(np.pi * x))
     if shape == "smooth":                    # C^3 polynomial, for convergence studies
         return 1.0 - (35 * x**4 - 84 * x**5 + 70 * x**6 - 20 * x**7)
-    if shape == "two_stage":                 # fast to 20% open, then slow
+    if shape == "two_stage":                 
         return float(np.interp(x, [0.0, 0.3, 1.0], [1.0, 0.2, 0.0]))
     raise ValueError(shape)
 
@@ -112,7 +108,6 @@ def friction_exact(V, c, h):
 
 
 def source_rk4(p, V, x, t, h, c, forcing):
-    # RK4 for H_t = S_H, V_t = -c V|V| + S_V  (only used for the manufactured-solution test)
     def F(H_, V_, t_):
         Sp, SV = forcing(x, t_)
         return Sp, -c * V_ * np.abs(V_) + SV
@@ -125,7 +120,6 @@ def source_rk4(p, V, x, t, h, c, forcing):
 
 
 def advect(wp, wm, nu, scheme, bc_order=2):
-    # one advection step: w+ moves right (speed a), w- moves left. wp[0] and wm[-1] are left for the BC.
     wpn, wmn = wp.copy(), wm.copy()
     if scheme == "lw":
         wpn[1:-1] = wp[1:-1] - 0.5*nu*(wp[2:] - wp[:-2]) + 0.5*nu**2*(wp[2:] - 2*wp[1:-1] + wp[:-2])
@@ -145,7 +139,6 @@ def advect(wp, wm, nu, scheme, bc_order=2):
 
 
 def apply_bc(wp, wm, t, P, tank_p=None, valve_V=None):
-    # the incoming characteristic comes from the scheme; the BC fixes the other one (in place)
     pt = P.p0 if tank_p is None else tank_p(t)
     wp[0] = 2 * pt - wm[0]                              # p(0,t) = pt
     Vv = P.V0 * closure_fn(P.closure, t / P.Tc) if valve_V is None else valve_V(t)
@@ -153,7 +146,6 @@ def apply_bc(wp, wm, t, P, tank_p=None, valve_V=None):
 
 
 def march(P, ic=None, forcing=None, tank_p=None, valve_V=None):
-    # advance the IBVP to P.t_end. ic/forcing/tank_p/valve_V overrides are for verification only.
     x = np.linspace(0, P.L, P.N + 1)
     dt, ns, Z, c = P.dt, P.nsteps, P.Z, P.c
     p, V = steady_ic(P, x) if ic is None else ic(x)
@@ -184,12 +176,9 @@ def march(P, ic=None, forcing=None, tank_p=None, valve_V=None):
     return Result(t, pv, Vv, pmax, pmin, x, p, (wp - wm)/(2*Z))
 
 
-# =====================================================================
-# Analysis helpers (used by the notebook for verification and results)
-# =====================================================================
+
 
 def exact_valve_pressure(P, t):
-    # exact p(L,t) for f=0: tank p0, valve V = V0 tau(t), steady IC. Reflection bookkeeping by recursion.
     Z, a, L = P.Z, P.a, P.L
     Wp0, Wm0 = P.p0 + Z*P.V0, P.p0 - Z*P.V0
     Vv = lambda s: P.V0 * closure_fn(P.closure, s / P.Tc)
@@ -202,13 +191,11 @@ def exact_valve_pressure(P, t):
 
 
 def peak_rise(P):
-    # returns (normalized peak rise, True if the pressure stayed above the vapor pressure)
     r = march(P)
     return (r.p_valve.max() - P.p_valve0) / P.jouk, bool(r.p_min_line.min() > P.p_vap)
 
 
 def amplitudes(P, n_periods=10):
-    # A_k / A_ref for the periods after the closure has finished (ref = first such period)
     per = 2 * P.t_rt                                   # oscillation period 4L/a
     r = march(replace(P, T_end=n_periods * per))
     k = np.minimum((r.t / per).astype(int), n_periods - 1)
@@ -216,5 +203,5 @@ def amplitudes(P, n_periods=10):
     k0 = int(np.ceil(P.Tc / per))
     return A[k0:] / A[k0]
 
-def rt_axis(A):                                        # round trips elapsed since the reference period
+def rt_axis(A):                                       
     return np.arange(len(A)) * 2
