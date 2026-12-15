@@ -29,4 +29,4 @@ The solver works in SI units, with pressures in Pa, and reports pressures in MPa
 
 ## Team
 
-Dominik Kozbiel, Fred (Jinshang) Li, Jennifer Ren, Warren [last name]
+Dominik Kozbiel, Fred (Jinshang) Li, Jennifer Ren, Warren Cooper
